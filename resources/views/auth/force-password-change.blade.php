@@ -65,7 +65,7 @@
         </button>
     </form>
 
-    <form method="POST" action="{{ route('logout') }}" class="mt-4 text-center">
+    <form method="POST" action="{{ route('logout') }}" data-confirm-logout class="mt-4 text-center">
         @csrf
         <button type="submit" class="text-sm font-medium text-on-surface-variant hover:text-on-surface underline">
             Keluar dari akun

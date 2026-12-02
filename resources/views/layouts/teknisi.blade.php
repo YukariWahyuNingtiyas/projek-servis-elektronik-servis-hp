@@ -40,7 +40,7 @@
                         <a href="{{ route('profile.edit') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-low">
                             Profil
                         </a>
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" data-confirm-logout>
                             @csrf
                             <button type="submit" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-error hover:bg-error-container">
                                 <span class="material-symbols-outlined text-sm" aria-hidden="true">logout</span>
