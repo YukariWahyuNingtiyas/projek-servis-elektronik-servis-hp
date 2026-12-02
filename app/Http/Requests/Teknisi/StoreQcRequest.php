@@ -27,4 +27,14 @@ class StoreQcRequest extends FormRequest
             'catatan' => ['required_if:hasil,gagal', 'nullable', 'string', 'max:1000'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'catatan.required_if' => 'Catatan pemeriksaan wajib diisi jika Gagal QC dan tidak boleh hanya spasi.',
+        ];
+    }
 }

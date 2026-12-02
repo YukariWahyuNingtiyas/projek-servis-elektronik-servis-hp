@@ -42,7 +42,7 @@
     @if ($servis->tahap === \App\Enums\TahapServis::Qc)
         <article class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-4">
             <h2 class="text-base font-semibold text-on-surface">Pemeriksaan Fungsi (QC)</h2>
-            <form method="POST" action="{{ route('teknisi.servis.qc.store', $servis) }}" class="flex flex-col gap-4">
+            <form id="qc-form" method="POST" action="{{ route('teknisi.servis.qc.store', $servis) }}" novalidate class="flex flex-col gap-4">
                 @csrf
                 <div class="flex flex-wrap gap-6 text-sm">
                     <label class="inline-flex items-center gap-2 font-semibold text-success">
@@ -57,7 +57,8 @@
 
                 <div>
                     <label for="catatan" class="block text-xs font-semibold text-on-surface">Catatan Pemeriksaan (Wajib diisi jika Gagal QC)</label>
-                    <textarea id="catatan" name="catatan" rows="3" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">{{ old('catatan') }}</textarea>
+                    <textarea id="catatan" name="catatan" rows="3" aria-describedby="error-catatan" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">{{ old('catatan') }}</textarea>
+                    <p id="error-catatan" class="mt-1.5 text-sm text-error hidden" role="alert"></p>
                 </div>
 
                 <div class="flex justify-end">
@@ -94,4 +95,83 @@
             </div>
         @endif
     </article>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('qc-form');
+            if (!form) {
+                return;
+            }
+
+            const catatanInput = document.getElementById('catatan');
+            const catatanError = document.getElementById('error-catatan');
+            if (!catatanInput || !catatanError) {
+                return;
+            }
+
+            function getHasil() {
+                const checked = form.querySelector('input[name="hasil"]:checked');
+                return checked ? checked.value : 'lolos';
+            }
+
+            function validateCatatan() {
+                const value = catatanInput.value;
+                const isGagal = getHasil() === 'gagal';
+                let msg = '';
+
+                if (isGagal && value.trim() === '') {
+                    msg = 'Catatan pemeriksaan wajib diisi jika Gagal QC dan tidak boleh hanya spasi.';
+                } else if (!isGagal && value.length > 0 && value.trim() === '') {
+                    msg = 'Catatan pemeriksaan tidak boleh hanya berisi spasi.';
+                } else if (value.length > 0 && /[^\p{L}0-9\s]/u.test(value)) {
+                    msg = 'Catatan pemeriksaan tidak boleh mengandung simbol.';
+                }
+
+                if (msg) {
+                    catatanError.textContent = msg;
+                    catatanError.classList.remove('hidden');
+                    catatanInput.setAttribute('aria-invalid', 'true');
+                    catatanInput.classList.remove('border-outline-variant');
+                    catatanInput.classList.add('border-error');
+                    return false;
+                }
+
+                catatanError.textContent = '';
+                catatanError.classList.add('hidden');
+                catatanInput.setAttribute('aria-invalid', 'false');
+                catatanInput.classList.remove('border-error');
+                catatanInput.classList.add('border-outline-variant');
+                return true;
+            }
+
+            catatanInput.addEventListener('blur', function () {
+                catatanInput.dataset.touched = 'true';
+                validateCatatan();
+            });
+
+            catatanInput.addEventListener('input', function () {
+                const spaceOnly = catatanInput.value.length > 0 && catatanInput.value.trim() === '';
+                const hasSymbol = /[^\p{L}0-9\s]/u.test(catatanInput.value);
+                if (spaceOnly || hasSymbol || catatanInput.dataset.touched === 'true') {
+                    validateCatatan();
+                }
+            });
+
+            form.querySelectorAll('input[name="hasil"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    if (catatanInput.dataset.touched === 'true' || catatanInput.value.length > 0) {
+                        validateCatatan();
+                    }
+                });
+            });
+
+            form.addEventListener('submit', function (event) {
+                catatanInput.dataset.touched = 'true';
+                if (!validateCatatan()) {
+                    event.preventDefault();
+                    catatanInput.focus();
+                }
+            });
+        });
+    </script>
 </x-teknisi-layout>
