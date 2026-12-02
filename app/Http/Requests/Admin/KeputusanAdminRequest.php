@@ -24,7 +24,17 @@ class KeputusanAdminRequest extends FormRequest
     {
         return [
             'keputusan' => ['required', Rule::in([StatusKeputusan::Setuju->value, StatusKeputusan::Tolak->value])],
-            'alasan_batal' => ['nullable', 'string', 'max:500'],
+            'alasan_batal' => ['nullable', 'string', 'max:500', 'regex:/^[\p{L}0-9\s]+$/u'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'alasan_batal.regex' => 'Alasan pembatalan tidak boleh mengandung simbol.',
         ];
     }
 }

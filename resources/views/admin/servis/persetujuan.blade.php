@@ -55,19 +55,25 @@
                         <input type="hidden" name="keputusan" value="setuju">
                         <button type="submit" class="px-4 py-2 rounded-lg bg-success text-on-success text-sm font-semibold">Setuju</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.servis.persetujuan.keputusan', $servis) }}" class="flex gap-2">
+                    <form method="POST" action="{{ route('admin.servis.persetujuan.keputusan', $servis) }}" novalidate data-alasan-batal-form class="flex flex-col gap-1.5">
                         @csrf
                         <input type="hidden" name="keputusan" value="tolak">
-                        <input type="text" name="alasan_batal" placeholder="Alasan pembatalan" class="rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-error text-on-error text-sm font-semibold">Tidak Setuju</button>
+                        <div class="flex gap-2">
+                            <input type="text" name="alasan_batal" required placeholder="Alasan pembatalan" class="rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-lg bg-error text-on-error text-sm font-semibold">Tidak Setuju</button>
+                        </div>
+                        <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                     </form>
                 </div>
             @elseif ($servis->tahap === \App\Enums\TahapServis::Persetujuan)
-                <form method="POST" action="{{ route('admin.servis.persetujuan.keputusan', $servis) }}" class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant">
+                <form method="POST" action="{{ route('admin.servis.persetujuan.keputusan', $servis) }}" novalidate data-alasan-batal-form class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
                     @csrf
                     <input type="hidden" name="keputusan" value="tolak">
-                    <input type="text" name="alasan_batal" placeholder="Alasan pembatalan oleh Admin" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                    <button type="submit" class="px-3.5 py-2 rounded-lg bg-error text-on-error text-xs font-semibold">Batalkan Servis (Refund DP)</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" name="alasan_batal" required placeholder="Alasan pembatalan oleh Admin" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                        <button type="submit" class="px-3.5 py-2 rounded-lg bg-error text-on-error text-xs font-semibold">Batalkan Servis (Refund DP)</button>
+                    </div>
+                    <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                 </form>
             @endif
         </article>
@@ -189,4 +195,65 @@
             </div>
         </article>
     @endif
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function validateAlasanBatal(value) {
+                if (value.trim() === '') {
+                    return 'Alasan pembatalan wajib diisi dan tidak boleh hanya spasi.';
+                }
+                if (/[^\p{L}0-9\s]/u.test(value)) {
+                    return 'Alasan pembatalan tidak boleh mengandung simbol.';
+                }
+                return '';
+            }
+
+            document.querySelectorAll('form[data-alasan-batal-form]').forEach(function (form) {
+                const input = form.querySelector('input[name="alasan_batal"]');
+                const errorEl = form.querySelector('[data-error-message]');
+                if (!input || !errorEl) {
+                    return;
+                }
+
+                function runValidation() {
+                    const msg = validateAlasanBatal(input.value);
+                    if (msg) {
+                        errorEl.textContent = msg;
+                        errorEl.classList.remove('hidden');
+                        input.setAttribute('aria-invalid', 'true');
+                        input.classList.remove('border-outline-variant');
+                        input.classList.add('border-error');
+                        return false;
+                    }
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    input.setAttribute('aria-invalid', 'false');
+                    input.classList.remove('border-error');
+                    input.classList.add('border-outline-variant');
+                    return true;
+                }
+
+                input.addEventListener('blur', function () {
+                    input.dataset.touched = 'true';
+                    runValidation();
+                });
+
+                input.addEventListener('input', function () {
+                    const spaceOnly = input.value.length > 0 && input.value.trim() === '';
+                    const hasSymbol = /[^\p{L}0-9\s]/u.test(input.value);
+                    if (spaceOnly || hasSymbol || input.dataset.touched === 'true') {
+                        runValidation();
+                    }
+                });
+
+                form.addEventListener('submit', function (event) {
+                    input.dataset.touched = 'true';
+                    if (!runValidation()) {
+                        event.preventDefault();
+                        input.focus();
+                    }
+                });
+            });
+        });
+    </script>
 </x-admin-layout>

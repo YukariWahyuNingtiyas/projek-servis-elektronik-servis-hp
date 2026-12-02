@@ -294,4 +294,17 @@ class PersetujuanServisTest extends TestCase
             ->post(route('pelanggan.servis.persetujuan.store', $servisSudahDp), ['keputusan' => 'tolak'])
             ->assertForbidden();
     }
+
+    public function test_admin_alasan_batal_rejects_symbols(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $servis = Servis::factory()->persetujuan()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.servis.persetujuan.keputusan', $servis), [
+                'keputusan' => 'tolak',
+                'alasan_batal' => 'Unit rusak parah!',
+            ])
+            ->assertSessionHasErrors('alasan_batal');
+    }
 }
