@@ -58,9 +58,22 @@ class StoreServisRequest extends FormRequest
             'kondisi_awal' => ['required', 'string'],
             'foto_awal' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'catatan_admin' => ['nullable', 'string'],
-            'estimasi_diagnosa_at' => ['required', 'date'],
-            'estimasi_perbaikan_at' => ['required', 'date', 'after_or_equal:estimasi_diagnosa_at'],
+            'estimasi_diagnosa_at' => ['required', 'date', 'after_or_equal:today'],
+            'estimasi_perbaikan_at' => ['required', 'date', 'after_or_equal:today', 'after_or_equal:estimasi_diagnosa_at'],
             'estimasi_nominal' => ['nullable', 'string', 'max:120'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'foto_awal.image' => 'Foto kondisi awal harus berupa file gambar.',
+            'foto_awal.mimes' => 'Foto kondisi awal harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'estimasi_diagnosa_at.after_or_equal' => 'Tanggal estimasi diagnosa tidak boleh tanggal lampau (minimal hari ini).',
+            'estimasi_perbaikan_at.after_or_equal' => 'Tanggal estimasi perbaikan minimal hari ini dan tidak boleh lebih awal dari estimasi diagnosa.',
         ];
     }
 
