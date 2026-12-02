@@ -77,23 +77,26 @@
             @if ($servis->status_pembayaran !== \App\Enums\StatusPembayaran::Lunas)
                 <article class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-4">
                     <h2 class="text-base font-semibold text-on-surface">Catat Pembayaran Pelunasan</h2>
-                    <form method="POST" action="{{ route('admin.servis.penyerahan.pelunasan', $servis) }}" class="flex flex-col gap-3">
+                    <form id="pelunasan-form" method="POST" action="{{ route('admin.servis.penyerahan.pelunasan', $servis) }}" novalidate class="flex flex-col gap-3">
                         @csrf
                         <div>
                             <label for="nominal" class="block text-xs font-semibold text-on-surface">Nominal Pelunasan (Rp)</label>
-                            <input id="nominal" name="nominal" type="number" min="0" value="{{ old('nominal', $ringkasan['sisa_bayar']) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm tabular-nums">
+                            <input id="nominal" name="nominal" type="number" min="0" value="{{ old('nominal', $ringkasan['sisa_bayar']) }}" required aria-describedby="error-nominal" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm tabular-nums">
+                            <p id="error-nominal" class="mt-1 text-xs text-error hidden" role="alert"></p>
                         </div>
                         <div>
                             <label for="metode" class="block text-xs font-semibold text-on-surface">Metode Pembayaran</label>
-                            <select id="metode" name="metode" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                            <select id="metode" name="metode" required aria-describedby="error-metode" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
                                 @foreach ($metodes as $metode)
                                     <option value="{{ $metode->value }}" @selected(old('metode') === $metode->value)>{{ $metode->label() }}</option>
                                 @endforeach
                             </select>
+                            <p id="error-metode" class="mt-1 text-xs text-error hidden" role="alert"></p>
                         </div>
                         <div>
                             <label for="catatan" class="block text-xs font-semibold text-on-surface">Catatan (Opsional)</label>
-                            <input id="catatan" name="catatan" type="text" value="{{ old('catatan') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                            <input id="catatan" name="catatan" type="text" value="{{ old('catatan') }}" aria-describedby="error-catatan" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                            <p id="error-catatan" class="mt-1 text-xs text-error hidden" role="alert"></p>
                         </div>
                         <div class="flex justify-end">
                             <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">
@@ -143,4 +146,128 @@
             </div>
         @endif
     </article>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('pelunasan-form');
+            if (!form) {
+                return;
+            }
+
+            const nominalInput = document.getElementById('nominal');
+            const nominalError = document.getElementById('error-nominal');
+            const metodeInput = document.getElementById('metode');
+            const metodeError = document.getElementById('error-metode');
+            const catatanInput = document.getElementById('catatan');
+            const catatanError = document.getElementById('error-catatan');
+
+            function setFieldError(input, errorEl, message) {
+                if (!errorEl) {
+                    return;
+                }
+                if (message) {
+                    errorEl.textContent = message;
+                    errorEl.classList.remove('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'true');
+                        input.classList.remove('border-outline-variant');
+                        input.classList.add('border-error');
+                    }
+                } else {
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'false');
+                        input.classList.remove('border-error');
+                        input.classList.add('border-outline-variant');
+                    }
+                }
+            }
+
+            function validateNominal() {
+                if (!nominalInput) return true;
+                const val = nominalInput.value;
+                let msg = '';
+                if (nominalInput.validity && nominalInput.validity.badInput) {
+                    msg = 'Nominal pelunasan harus berupa angka bulat minimal 0.';
+                } else if (val.trim() === '') {
+                    msg = 'Nominal pelunasan wajib diisi.';
+                } else {
+                    const num = Number(val);
+                    if (!Number.isInteger(num) || num < 0) {
+                        msg = 'Nominal pelunasan harus berupa angka bulat minimal 0.';
+                    }
+                }
+                setFieldError(nominalInput, nominalError, msg);
+                return msg === '';
+            }
+
+            function validateMetode() {
+                if (!metodeInput) return true;
+                const msg = metodeInput.value.trim() === '' ? 'Metode pembayaran wajib dipilih.' : '';
+                setFieldError(metodeInput, metodeError, msg);
+                return msg === '';
+            }
+
+            function validateCatatan() {
+                if (!catatanInput) return true;
+                const val = catatanInput.value;
+                let msg = '';
+                if (val.length > 0 && val.trim() === '') {
+                    msg = 'Catatan pembayaran pelunasan tidak boleh hanya berisi spasi.';
+                } else if (val.length > 0 && /[^\p{L}0-9\s]/u.test(val)) {
+                    msg = 'Catatan pembayaran pelunasan tidak boleh mengandung simbol.';
+                }
+                setFieldError(catatanInput, catatanError, msg);
+                return msg === '';
+            }
+
+            if (nominalInput) {
+                nominalInput.addEventListener('blur', function () {
+                    nominalInput.dataset.touched = 'true';
+                    validateNominal();
+                });
+                nominalInput.addEventListener('input', function () {
+                    if (nominalInput.dataset.touched === 'true') {
+                        validateNominal();
+                    }
+                });
+            }
+
+            if (metodeInput) {
+                metodeInput.addEventListener('change', validateMetode);
+            }
+
+            if (catatanInput) {
+                catatanInput.addEventListener('blur', function () {
+                    catatanInput.dataset.touched = 'true';
+                    validateCatatan();
+                });
+                catatanInput.addEventListener('input', function () {
+                    const spaceOnly = catatanInput.value.length > 0 && catatanInput.value.trim() === '';
+                    const hasSymbol = /[^\p{L}0-9\s]/u.test(catatanInput.value);
+                    if (spaceOnly || hasSymbol || catatanInput.dataset.touched === 'true') {
+                        validateCatatan();
+                    }
+                });
+            }
+
+            form.addEventListener('submit', function (event) {
+                if (nominalInput) nominalInput.dataset.touched = 'true';
+                if (catatanInput) catatanInput.dataset.touched = 'true';
+
+                const ok1 = validateNominal();
+                const ok2 = validateMetode();
+                const ok3 = validateCatatan();
+
+                if (!ok1 || !ok2 || !ok3) {
+                    event.preventDefault();
+                    const firstInvalid = form.querySelector('[aria-invalid="true"]');
+                    if (firstInvalid && typeof firstInvalid.focus === 'function') {
+                        firstInvalid.focus();
+                    }
+                }
+            });
+        });
+    </script>
 </x-admin-layout>

@@ -25,7 +25,17 @@ class StorePelunasanRequest extends FormRequest
         return [
             'nominal' => ['required', 'integer', 'min:0'],
             'metode' => ['required', Rule::enum(MetodePembayaran::class)],
-            'catatan' => ['nullable', 'string', 'max:500'],
+            'catatan' => ['nullable', 'string', 'max:500', 'regex:/^[\p{L}0-9\s]+$/u'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'catatan.regex' => 'Catatan pembayaran pelunasan tidak boleh mengandung simbol.',
         ];
     }
 }
