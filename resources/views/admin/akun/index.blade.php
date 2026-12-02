@@ -120,7 +120,14 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3">
-                                <form method="POST" action="{{ route('admin.akun.toggle-status', $akun) }}">
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.akun.toggle-status', $akun) }}"
+                                    data-confirm-title="{{ $akun->is_active ? 'Konfirmasi Nonaktifkan Akun' : 'Konfirmasi Aktifkan Akun' }}"
+                                    data-confirm-message="{{ $akun->is_active ? "Apakah Anda yakin ingin menonaktifkan akun {$akun->name}?" : "Apakah Anda yakin ingin mengaktifkan kembali akun {$akun->name}?" }}"
+                                    data-confirm-button="{{ $akun->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                    data-confirm-variant="{{ $akun->is_active ? 'danger' : 'primary' }}"
+                                >
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" class="text-xs font-semibold {{ $akun->is_active ? 'text-error hover:underline' : 'text-primary hover:underline' }}">

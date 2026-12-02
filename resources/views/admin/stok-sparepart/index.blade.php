@@ -200,7 +200,14 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     <button type="button" @click="editing = !editing" class="text-xs font-semibold text-primary hover:underline" x-text="editing ? 'Tutup' : 'Edit'">Edit</button>
-                                    <form method="POST" action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}" onsubmit="return confirm('Arsipkan sparepart {{ addslashes($sparepart->nama) }}?')">
+                                    <form
+                                        method="POST"
+                                        action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}"
+                                        data-confirm-title="Konfirmasi Hapus Sparepart"
+                                        data-confirm-message="Apakah Anda yakin ingin menghapus (mengarsipkan) sparepart {{ $sparepart->nama }}?"
+                                        data-confirm-button="Ya, Hapus"
+                                        data-confirm-variant="danger"
+                                    >
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-semibold text-error hover:underline">Hapus</button>

@@ -64,7 +64,14 @@
                                 <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
                                     Edit
                                 </button>
-                                <form method="POST" action="{{ route('admin.merks.toggle-status', $merk) }}">
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.merks.toggle-status', $merk) }}"
+                                    data-confirm-title="{{ $merk->is_active ? 'Konfirmasi Nonaktifkan Merk' : 'Konfirmasi Aktifkan Merk' }}"
+                                    data-confirm-message="{{ $merk->is_active ? "Apakah Anda yakin ingin menonaktifkan merk {$merk->nama}?" : "Apakah Anda yakin ingin mengaktifkan kembali merk {$merk->nama}?" }}"
+                                    data-confirm-button="{{ $merk->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                    data-confirm-variant="{{ $merk->is_active ? 'warning' : 'primary' }}"
+                                >
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" class="text-xs font-semibold {{ $merk->is_active ? 'text-warning hover:underline' : 'text-primary hover:underline' }}">
@@ -117,7 +124,14 @@
                                 <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
                                     Edit
                                 </button>
-                                <form method="POST" action="{{ route('admin.tipe-hps.destroy', $tipe) }}" onsubmit="return confirm('Hapus tipe HP {{ addslashes($tipe->nama) }}? Tautan ke sparepart (jika ada) akan ikut dilepas.')">
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.tipe-hps.destroy', $tipe) }}"
+                                    data-confirm-title="Konfirmasi Hapus Tipe HP"
+                                    data-confirm-message="Apakah Anda yakin ingin menghapus tipe HP {{ $tipe->nama }}? Tautan ke sparepart (jika ada) akan ikut dilepas."
+                                    data-confirm-button="Ya, Hapus"
+                                    data-confirm-variant="danger"
+                                >
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs font-semibold text-error hover:underline">
