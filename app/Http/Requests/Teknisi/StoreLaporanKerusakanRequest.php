@@ -27,4 +27,20 @@ class StoreLaporanKerusakanRequest extends FormRequest
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'jumlah.integer' => 'Jumlah sparepart harus berupa angka bulat tanpa simbol.',
+            'jumlah.min' => 'Jumlah sparepart minimal 1.',
+            'kronologi.required' => 'Kronologi kerusakan wajib diisi dan tidak boleh hanya spasi.',
+            'kronologi.min' => 'Kronologi kerusakan minimal 5 karakter.',
+            'foto.required' => 'Foto bukti kerusakan wajib diunggah.',
+            'foto.image' => 'Foto bukti kerusakan harus berupa file gambar.',
+            'foto.mimes' => 'Foto bukti kerusakan harus berformat JPG, JPEG, PNG, atau WEBP.',
+        ];
+    }
 }

@@ -24,4 +24,15 @@ class StorePartTambahanRequest extends FormRequest
             'alasan' => ['required', 'string', 'min:5', 'max:500'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'alasan.required' => 'Alasan kebutuhan part tambahan wajib diisi dan tidak boleh hanya spasi.',
+            'alasan.min' => 'Alasan kebutuhan part tambahan minimal 5 karakter.',
+        ];
+    }
 }
