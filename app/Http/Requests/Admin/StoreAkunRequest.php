@@ -21,14 +21,14 @@ class StoreAkunRequest extends FormRequest
     {
         return [
             'role' => ['required', Rule::in(['teknisi', 'pelanggan'])],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\s]+$/u'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'whatsapp' => [
                 Rule::requiredIf(fn () => $this->input('role') === 'pelanggan'),
                 'nullable',
                 'string',
-                'max:30',
-                'regex:/^[0-9+\-\s()]{8,20}$/',
+                'max:13',
+                'regex:/^[0-9]+$/',
             ],
             'jabatan' => [
                 Rule::requiredIf(fn () => $this->input('role') === 'teknisi'),
@@ -36,6 +36,20 @@ class StoreAkunRequest extends FormRequest
                 Rule::enum(JabatanTeknisi::class),
             ],
             'password' => ['required', 'string', 'min:8'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Nama lengkap wajib diisi dan tidak boleh hanya spasi.',
+            'name.regex' => 'Nama lengkap tidak boleh mengandung angka atau simbol.',
+            'whatsapp.required' => 'No. WhatsApp wajib diisi untuk akun pelanggan.',
+            'whatsapp.max' => 'No. WhatsApp maksimal 13 digit.',
+            'whatsapp.regex' => 'No. WhatsApp hanya boleh berisi angka tanpa huruf, simbol, atau spasi.',
         ];
     }
 }

@@ -21,7 +21,7 @@
 
     <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4" x-data="{ role: '{{ old('role', 'teknisi') }}' }">
         <h2 class="text-base font-semibold text-on-surface">Tambah Akun Baru</h2>
-        <form method="POST" action="{{ route('admin.akun.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <form id="akun-create-form" method="POST" action="{{ route('admin.akun.store') }}" novalidate class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @csrf
 
             <div>
@@ -34,12 +34,14 @@
 
             <div>
                 <label for="name" class="block text-xs font-semibold text-on-surface">Nama Lengkap</label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" required placeholder="Contoh: Dimas Pratama" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <input id="name" name="name" type="text" value="{{ old('name') }}" required placeholder="Contoh: Dimas Pratama" aria-describedby="error-name" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <p id="error-name" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
 
             <div>
                 <label for="email" class="block text-xs font-semibold text-on-surface">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required placeholder="nama@contoh.com" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <input id="email" name="email" type="email" value="{{ old('email') }}" required placeholder="nama@contoh.com" aria-describedby="error-email" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <p id="error-email" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
 
             <div x-show="role === 'teknisi'">
@@ -55,12 +57,14 @@
                 <label for="whatsapp" class="block text-xs font-semibold text-on-surface">
                     No. WhatsApp <span x-show="role === 'pelanggan'" class="text-error">(Wajib)</span>
                 </label>
-                <input id="whatsapp" name="whatsapp" type="tel" value="{{ old('whatsapp') }}" placeholder="08xxxxxxxxxx" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" value="{{ old('whatsapp') }}" placeholder="08xxxxxxxxxx" aria-describedby="error-whatsapp" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <p id="error-whatsapp" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
 
             <div>
                 <label for="password" class="block text-xs font-semibold text-on-surface">Password Sementara</label>
-                <input id="password" name="password" type="password" required placeholder="Minimal 8 karakter" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <input id="password" name="password" type="password" required placeholder="Minimal 8 karakter" aria-describedby="error-password" class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <p id="error-password" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
 
             <div class="md:col-span-3 flex justify-end">
@@ -139,4 +143,208 @@
             </div>
         @endif
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('akun-create-form');
+            if (!form) {
+                return;
+            }
+
+            const roleSelect = document.getElementById('role');
+            const nameInput = document.getElementById('name');
+            const nameError = document.getElementById('error-name');
+            const emailInput = document.getElementById('email');
+            const emailError = document.getElementById('error-email');
+            const whatsappInput = document.getElementById('whatsapp');
+            const whatsappError = document.getElementById('error-whatsapp');
+            const passwordInput = document.getElementById('password');
+            const passwordError = document.getElementById('error-password');
+
+            function setFieldError(input, errorEl, message) {
+                if (!errorEl) {
+                    return;
+                }
+                if (message) {
+                    errorEl.textContent = message;
+                    errorEl.classList.remove('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'true');
+                        input.classList.remove('border-outline-variant');
+                        input.classList.add('border-error');
+                    }
+                } else {
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'false');
+                        input.classList.remove('border-error');
+                        input.classList.add('border-outline-variant');
+                    }
+                }
+            }
+
+            function validateName() {
+                if (!nameInput) return true;
+                const val = nameInput.value;
+                let msg = '';
+                if (val.trim() === '') {
+                    msg = 'Nama lengkap wajib diisi dan tidak boleh hanya spasi.';
+                } else {
+                    const hasDigit = /\d/.test(val);
+                    const hasSymbol = /[^\p{L}\s\d]/u.test(val);
+                    if (hasDigit && hasSymbol) {
+                        msg = 'Nama lengkap tidak boleh mengandung angka atau simbol.';
+                    } else if (hasDigit) {
+                        msg = 'Nama lengkap tidak boleh mengandung angka.';
+                    } else if (hasSymbol) {
+                        msg = 'Nama lengkap tidak boleh mengandung simbol.';
+                    }
+                }
+                setFieldError(nameInput, nameError, msg);
+                return msg === '';
+            }
+
+            function validateEmail() {
+                if (!emailInput) return true;
+                const val = emailInput.value;
+                let msg = '';
+                if (val.trim() === '') {
+                    msg = 'Email wajib diisi dan tidak boleh hanya spasi.';
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                    msg = 'Format email tidak valid.';
+                }
+                setFieldError(emailInput, emailError, msg);
+                return msg === '';
+            }
+
+            function validateWhatsapp() {
+                if (!whatsappInput) return true;
+                const val = whatsappInput.value;
+                const isPelanggan = roleSelect && roleSelect.value === 'pelanggan';
+                let msg = '';
+
+                if (val.length === 0) {
+                    if (isPelanggan) {
+                        msg = 'No. WhatsApp wajib diisi untuk akun pelanggan.';
+                    }
+                } else if (val.trim() === '') {
+                    msg = 'No. WhatsApp tidak boleh hanya berisi spasi.';
+                } else {
+                    const hasLetter = /\p{L}/u.test(val);
+                    const hasSymbol = /[^0-9\p{L}\s]/u.test(val);
+                    const hasSpace = /\s/.test(val);
+
+                    if (hasLetter && hasSymbol) {
+                        msg = 'No. WhatsApp tidak boleh mengandung huruf atau simbol.';
+                    } else if (hasLetter) {
+                        msg = 'No. WhatsApp tidak boleh mengandung huruf.';
+                    } else if (hasSymbol) {
+                        msg = 'No. WhatsApp tidak boleh mengandung simbol.';
+                    } else if (hasSpace) {
+                        msg = 'No. WhatsApp tidak boleh mengandung spasi.';
+                    } else if (!/^[0-9]+$/.test(val)) {
+                        msg = 'No. WhatsApp hanya boleh berisi angka.';
+                    } else if (val.length > 13) {
+                        msg = 'No. WhatsApp maksimal 13 digit.';
+                    }
+                }
+
+                setFieldError(whatsappInput, whatsappError, msg);
+                return msg === '';
+            }
+
+            function validatePassword() {
+                if (!passwordInput) return true;
+                const val = passwordInput.value;
+                let msg = '';
+                if (val.trim() === '') {
+                    msg = 'Password wajib diisi dan tidak boleh hanya spasi.';
+                } else if (val.length < 8) {
+                    msg = 'Password minimal 8 karakter.';
+                }
+                setFieldError(passwordInput, passwordError, msg);
+                return msg === '';
+            }
+
+            if (nameInput) {
+                nameInput.addEventListener('blur', function () {
+                    nameInput.dataset.touched = 'true';
+                    validateName();
+                });
+                nameInput.addEventListener('input', function () {
+                    const spaceOnly = nameInput.value.length > 0 && nameInput.value.trim() === '';
+                    const invalidChar = /[^\p{L}\s]/u.test(nameInput.value);
+                    if (spaceOnly || invalidChar || nameInput.dataset.touched === 'true') {
+                        validateName();
+                    }
+                });
+            }
+
+            if (emailInput) {
+                emailInput.addEventListener('blur', function () {
+                    emailInput.dataset.touched = 'true';
+                    validateEmail();
+                });
+                emailInput.addEventListener('input', function () {
+                    if (emailInput.dataset.touched === 'true') {
+                        validateEmail();
+                    }
+                });
+            }
+
+            if (whatsappInput) {
+                whatsappInput.addEventListener('blur', function () {
+                    whatsappInput.dataset.touched = 'true';
+                    validateWhatsapp();
+                });
+                whatsappInput.addEventListener('input', function () {
+                    const invalidWa = whatsappInput.value.length > 0 && (/[^0-9]/.test(whatsappInput.value) || whatsappInput.value.length > 13);
+                    if (invalidWa || whatsappInput.dataset.touched === 'true') {
+                        validateWhatsapp();
+                    }
+                });
+            }
+
+            if (passwordInput) {
+                passwordInput.addEventListener('blur', function () {
+                    passwordInput.dataset.touched = 'true';
+                    validatePassword();
+                });
+                passwordInput.addEventListener('input', function () {
+                    if (passwordInput.dataset.touched === 'true') {
+                        validatePassword();
+                    }
+                });
+            }
+
+            if (roleSelect) {
+                roleSelect.addEventListener('change', function () {
+                    if (whatsappInput && (whatsappInput.dataset.touched === 'true' || whatsappInput.value.length > 0)) {
+                        validateWhatsapp();
+                    }
+                });
+            }
+
+            form.addEventListener('submit', function (event) {
+                if (nameInput) nameInput.dataset.touched = 'true';
+                if (emailInput) emailInput.dataset.touched = 'true';
+                if (whatsappInput) whatsappInput.dataset.touched = 'true';
+                if (passwordInput) passwordInput.dataset.touched = 'true';
+
+                const ok1 = validateName();
+                const ok2 = validateEmail();
+                const ok3 = validateWhatsapp();
+                const ok4 = validatePassword();
+
+                if (!ok1 || !ok2 || !ok3 || !ok4) {
+                    event.preventDefault();
+                    const firstInvalid = form.querySelector('[aria-invalid="true"]');
+                    if (firstInvalid && typeof firstInvalid.focus === 'function') {
+                        firstInvalid.focus();
+                    }
+                }
+            });
+        });
+    </script>
 </x-admin-layout>
