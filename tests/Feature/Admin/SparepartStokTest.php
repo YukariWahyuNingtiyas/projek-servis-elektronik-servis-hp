@@ -204,4 +204,53 @@ class SparepartStokTest extends TestCase
             'tipe_hp_id' => $tipeB->id,
         ]);
     }
+
+    public function test_sparepart_nama_mutasi_catatan_dan_catatan_harga_menolak_simbol_dan_spasi_saja(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $tipe = TipeHp::factory()->create();
+        $sparepart = Sparepart::factory()->create(['nama' => 'Baterai Ori']);
+
+        foreach (['   ', 'LCD @A54', 'Baterai-Ori!'] as $invalidNama) {
+            $this->actingAs($admin)
+                ->post(route('admin.stok-sparepart.store'), [
+                    'nama' => $invalidNama,
+                    'harga_beli' => 100000,
+                    'harga_jual' => 150000,
+                    'stok' => 1,
+                    'stok_minimum' => 1,
+                    'tipe_hp_ids' => [$tipe->id],
+                ])
+                ->assertSessionHasErrors('nama');
+
+            $this->actingAs($admin)
+                ->put(route('admin.stok-sparepart.update', $sparepart), [
+                    'nama' => $invalidNama,
+                    'harga_beli' => 100000,
+                    'harga_jual' => 150000,
+                    'stok_minimum' => 1,
+                ])
+                ->assertSessionHasErrors('nama');
+        }
+
+        foreach (['   ', 'Restok #1', 'Koreksi-stok!'] as $invalidCatatan) {
+            $this->actingAs($admin)
+                ->post(route('admin.stok-sparepart.mutasi.store', $sparepart), [
+                    'jenis' => JenisMutasiStok::Masuk->value,
+                    'jumlah' => 2,
+                    'catatan' => $invalidCatatan,
+                ])
+                ->assertSessionHasErrors('catatan');
+        }
+
+        $this->actingAs($admin)
+            ->put(route('admin.stok-sparepart.update', $sparepart), [
+                'nama' => 'Baterai Ori 2',
+                'harga_beli' => 110000,
+                'harga_jual' => 160000,
+                'stok_minimum' => 1,
+                'catatan_harga' => 'Naik harga @supplier!',
+            ])
+            ->assertSessionHasErrors('catatan_harga');
+    }
 }

@@ -22,34 +22,41 @@
     <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
         <h2 class="text-base font-semibold text-on-surface">Tambah Sparepart Baru</h2>
         <form
+            id="sparepart-create-form"
             method="POST"
             action="{{ route('admin.stok-sparepart.store') }}"
+            novalidate
             class="grid grid-cols-1 md:grid-cols-3 gap-4"
             x-data="{ submitting: false }"
-            @submit="if (submitting) { $event.preventDefault(); return; } submitting = true;"
+            @submit="if (typeof window.validateSparepartCreateForm === 'function' && !window.validateSparepartCreateForm($el)) { $event.preventDefault(); return; } if (submitting) { $event.preventDefault(); return; } submitting = true;"
         >
             @csrf
             <input type="hidden" name="_submit_token" value="{{ old('_submit_token', (string) \Illuminate\Support\Str::uuid()) }}">
 
             <div>
                 <label for="nama" class="block text-xs font-semibold text-on-surface">Nama Sparepart</label>
-                <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required placeholder="Contoh: LCD AMOLED Galaxy A54" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required placeholder="Contoh: LCD AMOLED Galaxy A54" aria-describedby="error-create-nama" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <p id="error-create-nama" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
             <div>
                 <label for="harga_beli" class="block text-xs font-semibold text-on-surface">Harga Beli (Rp)</label>
-                <input id="harga_beli" name="harga_beli" type="number" min="0" value="{{ old('harga_beli') }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <input id="harga_beli" name="harga_beli" type="number" min="0" value="{{ old('harga_beli') }}" required aria-describedby="error-create-harga_beli" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <p id="error-create-harga_beli" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
             <div>
                 <label for="harga_jual" class="block text-xs font-semibold text-on-surface">Harga Jual (Rp)</label>
-                <input id="harga_jual" name="harga_jual" type="number" min="0" value="{{ old('harga_jual') }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <input id="harga_jual" name="harga_jual" type="number" min="0" value="{{ old('harga_jual') }}" required aria-describedby="error-create-harga_jual" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <p id="error-create-harga_jual" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
             <div>
                 <label for="stok" class="block text-xs font-semibold text-on-surface">Stok Awal</label>
-                <input id="stok" name="stok" type="number" min="0" value="{{ old('stok', 0) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <input id="stok" name="stok" type="number" min="0" value="{{ old('stok', 0) }}" required aria-describedby="error-create-stok" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <p id="error-create-stok" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
             <div>
                 <label for="stok_minimum" class="block text-xs font-semibold text-on-surface">Batas Stok Menipis</label>
-                <input id="stok_minimum" name="stok_minimum" type="number" min="0" value="{{ old('stok_minimum', 2) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <input id="stok_minimum" name="stok_minimum" type="number" min="0" value="{{ old('stok_minimum', 2) }}" required aria-describedby="error-create-stok_minimum" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <p id="error-create-stok_minimum" class="mt-1 text-xs text-error hidden" role="alert"></p>
             </div>
             @php
                 $oldTipeHpIds = array_map('intval', (array) old('tipe_hp_ids', []));
@@ -114,6 +121,7 @@
                         </div>
                     </div>
                 @endif
+                <p id="error-create-tipe_hp_ids" class="text-xs text-error hidden" role="alert"></p>
             </div>
             <div class="md:col-span-3 flex justify-end">
                 <button
@@ -175,15 +183,18 @@
                                 {{ $sparepart->stok }}
                             </td>
                             <td class="px-4 py-3">
-                                <form method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" novalidate data-sparepart-mutasi-form class="flex flex-col gap-1">
                                     @csrf
-                                    <select name="jenis" class="rounded border border-outline-variant px-2 py-1 text-xs">
-                                        <option value="masuk">Masuk</option>
-                                        <option value="koreksi">Koreksi</option>
-                                    </select>
-                                    <input type="number" name="jumlah" required placeholder="±Qty" class="w-16 rounded border border-outline-variant px-2 py-1 text-xs">
-                                    <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border border-outline-variant px-2 py-1 text-xs">
-                                    <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <select name="jenis" class="rounded border border-outline-variant px-2 py-1 text-xs">
+                                            <option value="masuk">Masuk</option>
+                                            <option value="koreksi">Koreksi</option>
+                                        </select>
+                                        <input type="number" name="jumlah" required placeholder="±Qty" class="w-16 rounded border border-outline-variant px-2 py-1 text-xs">
+                                        <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border border-outline-variant px-2 py-1 text-xs">
+                                        <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                                    </div>
+                                    <p class="text-[11px] text-error hidden" data-mutasi-error role="alert"></p>
                                 </form>
                             </td>
                             <td class="px-4 py-3">
@@ -199,29 +210,34 @@
                         </tr>
                         <tr x-show="editing" x-cloak class="bg-surface-low">
                             <td colspan="7" class="px-4 py-4">
-                                <form method="POST" action="{{ route('admin.stok-sparepart.update', $sparepart) }}" class="flex flex-col gap-3">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.update', $sparepart) }}" novalidate data-sparepart-edit-form class="flex flex-col gap-3">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
                                         <div>
                                             <label class="block text-xs font-semibold text-on-surface">Nama Sparepart</label>
-                                            <input type="text" name="nama" value="{{ $sparepart->nama }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs">
+                                            <input type="text" name="nama" value="{{ $sparepart->nama }}" data-initial-value="{{ $sparepart->nama }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs">
+                                            <p class="mt-1 text-[11px] text-error hidden" data-error-for="nama" role="alert"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-on-surface">Harga Beli (Rp)</label>
                                             <input type="number" name="harga_beli" min="0" value="{{ $sparepart->harga_beli }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs tabular-nums">
+                                            <p class="mt-1 text-[11px] text-error hidden" data-error-for="harga_beli" role="alert"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-on-surface">Harga Jual (Rp)</label>
                                             <input type="number" name="harga_jual" min="0" value="{{ $sparepart->harga_jual }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs tabular-nums">
+                                            <p class="mt-1 text-[11px] text-error hidden" data-error-for="harga_jual" role="alert"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-on-surface">Batas Menipis</label>
                                             <input type="number" name="stok_minimum" min="0" value="{{ $sparepart->stok_minimum }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs tabular-nums">
+                                            <p class="mt-1 text-[11px] text-error hidden" data-error-for="stok_minimum" role="alert"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-on-surface">Catatan Ubah Harga</label>
                                             <input type="text" name="catatan_harga" placeholder="Opsional" class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs">
+                                            <p class="mt-1 text-[11px] text-error hidden" data-error-for="catatan_harga" role="alert"></p>
                                         </div>
                                     </div>
 
@@ -371,4 +387,316 @@
             </table>
         </div>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function validateTextNoSymbol(value, label, required) {
+                if (required && value.trim() === '') {
+                    return `${label} wajib diisi dan tidak boleh hanya spasi.`;
+                }
+                if (!required && value.length > 0 && value.trim() === '') {
+                    return `${label} tidak boleh hanya spasi.`;
+                }
+                if (value.length > 0 && /[^\p{L}0-9\s]/u.test(value)) {
+                    return `${label} tidak boleh mengandung simbol.`;
+                }
+                return '';
+            }
+
+            function validateNonNegativeInt(value, label) {
+                if (value.trim() === '') {
+                    return `${label} wajib diisi.`;
+                }
+                const num = Number(value);
+                if (!Number.isInteger(num) || num < 0) {
+                    return `${label} harus berupa angka bulat minimal 0.`;
+                }
+                return '';
+            }
+
+            function setFieldError(input, errorEl, message) {
+                if (!errorEl) {
+                    return;
+                }
+                if (message) {
+                    errorEl.textContent = message;
+                    errorEl.classList.remove('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'true');
+                        input.classList.remove('border-outline-variant');
+                        input.classList.add('border-error');
+                    }
+                } else {
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    if (input) {
+                        input.setAttribute('aria-invalid', 'false');
+                        input.classList.remove('border-error');
+                        input.classList.add('border-outline-variant');
+                    }
+                }
+            }
+
+            // 1. Form Tambah Sparepart Baru
+            const createForm = document.getElementById('sparepart-create-form');
+            if (createForm) {
+                const createFields = {
+                    nama: {
+                        input: document.getElementById('nama'),
+                        errorEl: document.getElementById('error-create-nama'),
+                        validate: (v) => validateTextNoSymbol(v, 'Nama sparepart', true),
+                    },
+                    harga_beli: {
+                        input: document.getElementById('harga_beli'),
+                        errorEl: document.getElementById('error-create-harga_beli'),
+                        validate: (v) => validateNonNegativeInt(v, 'Harga beli'),
+                    },
+                    harga_jual: {
+                        input: document.getElementById('harga_jual'),
+                        errorEl: document.getElementById('error-create-harga_jual'),
+                        validate: (v) => validateNonNegativeInt(v, 'Harga jual'),
+                    },
+                    stok: {
+                        input: document.getElementById('stok'),
+                        errorEl: document.getElementById('error-create-stok'),
+                        validate: (v) => validateNonNegativeInt(v, 'Stok awal'),
+                    },
+                    stok_minimum: {
+                        input: document.getElementById('stok_minimum'),
+                        errorEl: document.getElementById('error-create-stok_minimum'),
+                        validate: (v) => validateNonNegativeInt(v, 'Batas stok menipis'),
+                    },
+                };
+
+                Object.keys(createFields).forEach(function (key) {
+                    const field = createFields[key];
+                    if (!field.input) {
+                        return;
+                    }
+                    field.input.addEventListener('blur', function () {
+                        field.input.dataset.touched = 'true';
+                        setFieldError(field.input, field.errorEl, field.validate(field.input.value));
+                    });
+                    field.input.addEventListener('input', function () {
+                        const invalidSymbol = key === 'nama' && /[^\p{L}0-9\s]/u.test(field.input.value);
+                        const spaceOnly = key === 'nama' && field.input.value.length > 0 && field.input.value.trim() === '';
+                        if (invalidSymbol || spaceOnly || field.input.dataset.touched === 'true') {
+                            setFieldError(field.input, field.errorEl, field.validate(field.input.value));
+                        }
+                    });
+                });
+
+                const tipeHpErrorEl = document.getElementById('error-create-tipe_hp_ids');
+                createForm.querySelectorAll('input[name="tipe_hp_ids[]"]').forEach(function (checkbox) {
+                    checkbox.addEventListener('change', function () {
+                        const anyChecked = createForm.querySelectorAll('input[name="tipe_hp_ids[]"]:checked').length > 0;
+                        if (anyChecked) {
+                            setFieldError(null, tipeHpErrorEl, '');
+                        }
+                    });
+                });
+
+                window.validateSparepartCreateForm = function () {
+                    let firstInvalid = null;
+                    let valid = true;
+
+                    Object.keys(createFields).forEach(function (key) {
+                        const field = createFields[key];
+                        if (!field.input) {
+                            return;
+                        }
+                        field.input.dataset.touched = 'true';
+                        const msg = field.validate(field.input.value);
+                        setFieldError(field.input, field.errorEl, msg);
+                        if (msg) {
+                            valid = false;
+                            if (!firstInvalid) {
+                                firstInvalid = field.input;
+                            }
+                        }
+                    });
+
+                    const hasCheckboxes = createForm.querySelectorAll('input[name="tipe_hp_ids[]"]').length > 0;
+                    const anyChecked = createForm.querySelectorAll('input[name="tipe_hp_ids[]"]:checked').length > 0;
+                    if (hasCheckboxes && !anyChecked) {
+                        valid = false;
+                        setFieldError(null, tipeHpErrorEl, 'Pilih minimal 1 tipe HP yang cocok.');
+                    } else {
+                        setFieldError(null, tipeHpErrorEl, '');
+                    }
+
+                    if (!valid && firstInvalid) {
+                        firstInvalid.focus();
+                    }
+                    return valid;
+                };
+            }
+
+            // 2. Form Mutasi Stok
+            document.querySelectorAll('form[data-sparepart-mutasi-form]').forEach(function (form) {
+                const jumlahInput = form.querySelector('input[name="jumlah"]');
+                const catatanInput = form.querySelector('input[name="catatan"]');
+                const errorEl = form.querySelector('[data-mutasi-error]');
+
+                if (!jumlahInput || !catatanInput || !errorEl) {
+                    return;
+                }
+
+                function validateMutasi() {
+                    const catatanMsg = validateTextNoSymbol(catatanInput.value, 'Catatan mutasi stok', true);
+                    let jumlahMsg = '';
+                    if (jumlahInput.value.trim() === '') {
+                        jumlahMsg = 'Jumlah mutasi stok wajib diisi.';
+                    } else {
+                        const qty = Number(jumlahInput.value);
+                        if (!Number.isInteger(qty) || qty === 0) {
+                            jumlahMsg = 'Jumlah mutasi stok harus bilangan bulat selain 0.';
+                        }
+                    }
+
+                    setFieldError(catatanInput, null, '');
+                    setFieldError(jumlahInput, null, '');
+
+                    if (catatanMsg) {
+                        catatanInput.classList.remove('border-outline-variant');
+                        catatanInput.classList.add('border-error');
+                    } else {
+                        catatanInput.classList.remove('border-error');
+                        catatanInput.classList.add('border-outline-variant');
+                    }
+
+                    if (jumlahMsg) {
+                        jumlahInput.classList.remove('border-outline-variant');
+                        jumlahInput.classList.add('border-error');
+                    } else {
+                        jumlahInput.classList.remove('border-error');
+                        jumlahInput.classList.add('border-outline-variant');
+                    }
+
+                    const combinedMsg = jumlahMsg && catatanMsg ? `${jumlahMsg} ${catatanMsg}` : (catatanMsg || jumlahMsg);
+                    if (combinedMsg) {
+                        errorEl.textContent = combinedMsg;
+                        errorEl.classList.remove('hidden');
+                        return false;
+                    }
+
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    return true;
+                }
+
+                catatanInput.addEventListener('input', function () {
+                    const invalidSymbol = /[^\p{L}0-9\s]/u.test(catatanInput.value);
+                    const spaceOnly = catatanInput.value.length > 0 && catatanInput.value.trim() === '';
+                    if (invalidSymbol || spaceOnly || catatanInput.dataset.touched === 'true') {
+                        validateMutasi();
+                    }
+                });
+                catatanInput.addEventListener('blur', function () {
+                    catatanInput.dataset.touched = 'true';
+                    validateMutasi();
+                });
+                jumlahInput.addEventListener('blur', function () {
+                    jumlahInput.dataset.touched = 'true';
+                    validateMutasi();
+                });
+                jumlahInput.addEventListener('input', function () {
+                    if (jumlahInput.dataset.touched === 'true') {
+                        validateMutasi();
+                    }
+                });
+
+                form.addEventListener('submit', function (event) {
+                    catatanInput.dataset.touched = 'true';
+                    jumlahInput.dataset.touched = 'true';
+                    if (!validateMutasi()) {
+                        event.preventDefault();
+                        if (catatanInput.classList.contains('border-error')) {
+                            catatanInput.focus();
+                        } else {
+                            jumlahInput.focus();
+                        }
+                    }
+                });
+            });
+
+            // 3. Form Edit Sparepart
+            document.querySelectorAll('form[data-sparepart-edit-form]').forEach(function (form) {
+                const editFields = {
+                    nama: {
+                        input: form.querySelector('input[name="nama"]'),
+                        errorEl: form.querySelector('[data-error-for="nama"]'),
+                        validate: (v) => validateTextNoSymbol(v, 'Nama sparepart', true),
+                    },
+                    harga_beli: {
+                        input: form.querySelector('input[name="harga_beli"]'),
+                        errorEl: form.querySelector('[data-error-for="harga_beli"]'),
+                        validate: (v) => validateNonNegativeInt(v, 'Harga beli'),
+                    },
+                    harga_jual: {
+                        input: form.querySelector('input[name="harga_jual"]'),
+                        errorEl: form.querySelector('[data-error-for="harga_jual"]'),
+                        validate: (v) => validateNonNegativeInt(v, 'Harga jual'),
+                    },
+                    stok_minimum: {
+                        input: form.querySelector('input[name="stok_minimum"]'),
+                        errorEl: form.querySelector('[data-error-for="stok_minimum"]'),
+                        validate: (v) => validateNonNegativeInt(v, 'Batas menipis'),
+                    },
+                    catatan_harga: {
+                        input: form.querySelector('input[name="catatan_harga"]'),
+                        errorEl: form.querySelector('[data-error-for="catatan_harga"]'),
+                        validate: (v) => validateTextNoSymbol(v, 'Catatan ubah harga', false),
+                    },
+                };
+
+                Object.keys(editFields).forEach(function (key) {
+                    const field = editFields[key];
+                    if (!field.input) {
+                        return;
+                    }
+                    field.input.addEventListener('blur', function () {
+                        field.input.dataset.touched = 'true';
+                        setFieldError(field.input, field.errorEl, field.validate(field.input.value));
+                    });
+                    field.input.addEventListener('input', function () {
+                        const isTextRule = key === 'nama' || key === 'catatan_harga';
+                        const invalidSymbol = isTextRule && /[^\p{L}0-9\s]/u.test(field.input.value);
+                        const spaceOnly = isTextRule && field.input.value.length > 0 && field.input.value.trim() === '';
+                        if (invalidSymbol || spaceOnly || field.input.dataset.touched === 'true') {
+                            setFieldError(field.input, field.errorEl, field.validate(field.input.value));
+                        }
+                    });
+                });
+
+                form.addEventListener('submit', function (event) {
+                    let firstInvalid = null;
+                    let valid = true;
+
+                    Object.keys(editFields).forEach(function (key) {
+                        const field = editFields[key];
+                        if (!field.input) {
+                            return;
+                        }
+                        field.input.dataset.touched = 'true';
+                        const msg = field.validate(field.input.value);
+                        setFieldError(field.input, field.errorEl, msg);
+                        if (msg) {
+                            valid = false;
+                            if (!firstInvalid) {
+                                firstInvalid = field.input;
+                            }
+                        }
+                    });
+
+                    if (!valid) {
+                        event.preventDefault();
+                        if (firstInvalid) {
+                            firstInvalid.focus();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
 </x-admin-layout>
