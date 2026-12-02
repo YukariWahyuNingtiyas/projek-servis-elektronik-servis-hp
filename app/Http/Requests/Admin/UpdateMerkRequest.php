@@ -26,10 +26,22 @@ class UpdateMerkRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
+                'regex:/^[\p{L}\s]+$/u',
                 Rule::unique('merks', 'nama')
                     ->where('platform_id', $merk->platform_id)
                     ->ignore($merk->id),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nama.required' => 'Nama merk wajib diisi dan tidak boleh hanya spasi.',
+            'nama.regex' => 'Nama merk hanya boleh berisi huruf dan spasi (tidak boleh mengandung angka atau simbol).',
         ];
     }
 }

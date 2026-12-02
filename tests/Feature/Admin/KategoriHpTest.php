@@ -122,4 +122,55 @@ class KategoriHpTest extends TestCase
             ->assertSessionHasErrors('tipe_hp');
         $this->assertDatabaseHas('tipe_hps', ['id' => $tipeDipakai->id]);
     }
+
+    public function test_merk_and_tipe_hp_validation_rules_are_enforced_for_android_and_ios(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $android = Platform::create(['nama' => 'Android']);
+        $ios = Platform::create(['nama' => 'iOS']);
+        $merkAndroid = Merk::create(['platform_id' => $android->id, 'nama' => 'Samsung']);
+        $merkIos = Merk::create(['platform_id' => $ios->id, 'nama' => 'Apple']);
+        $tipeIos = TipeHp::create(['merk_id' => $merkIos->id, 'nama' => 'iPhone 15']);
+
+        // Merk tidak boleh hanya spasi, angka, atau simbol (create & update)
+        foreach (['   ', 'Samsung 123', 'Samsung!', 'Apple@'] as $invalidMerk) {
+            $this->actingAs($admin)
+                ->post(route('admin.merks.store'), [
+                    'platform_id' => $android->id,
+                    'nama' => $invalidMerk,
+                ])
+                ->assertSessionHasErrors('nama');
+
+            $this->actingAs($admin)
+                ->put(route('admin.merks.update', $merkIos), [
+                    'nama' => $invalidMerk,
+                ])
+                ->assertSessionHasErrors('nama');
+        }
+
+        // Tipe HP tidak boleh hanya spasi atau mengandung simbol (create & update)
+        foreach (['   ', 'Galaxy S24!', 'iPhone 15 Pro/Max', 'Redmi-Note 13'] as $invalidTipe) {
+            $this->actingAs($admin)
+                ->post(route('admin.tipe-hps.store'), [
+                    'merk_id' => $merkAndroid->id,
+                    'nama' => $invalidTipe,
+                ])
+                ->assertSessionHasErrors('nama');
+
+            $this->actingAs($admin)
+                ->put(route('admin.tipe-hps.update', $tipeIos), [
+                    'nama' => $invalidTipe,
+                ])
+                ->assertSessionHasErrors('nama');
+        }
+
+        // Tipe HP dengan angka diperbolehkan
+        $this->actingAs($admin)
+            ->post(route('admin.tipe-hps.store'), [
+                'merk_id' => $merkIos->id,
+                'nama' => 'iPhone 16 Pro Max',
+            ])
+            ->assertRedirect();
+        $this->assertDatabaseHas('tipe_hps', ['merk_id' => $merkIos->id, 'nama' => 'iPhone 16 Pro Max']);
+    }
 }

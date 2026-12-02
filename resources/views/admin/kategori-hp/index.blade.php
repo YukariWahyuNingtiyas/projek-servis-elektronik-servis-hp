@@ -42,11 +42,14 @@
             </h2>
 
             @if ($selectedPlatform)
-                <form method="POST" action="{{ route('admin.merks.store') }}" class="flex gap-2">
+                <form method="POST" action="{{ route('admin.merks.store') }}" novalidate data-kategori-form="merk" class="flex flex-col gap-1.5">
                     @csrf
                     <input type="hidden" name="platform_id" value="{{ $selectedPlatform->id }}">
-                    <input type="text" name="nama" required placeholder="Nama merk baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                    <div class="flex gap-2">
+                        <input type="text" name="nama" required placeholder="Nama merk baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                    </div>
+                    <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                 </form>
             @endif
 
@@ -71,12 +74,15 @@
                             </div>
                         </div>
 
-                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.merks.update', $merk) }}" class="flex items-center gap-2">
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.merks.update', $merk) }}" novalidate data-kategori-form="merk" class="flex flex-col gap-1.5">
                             @csrf
                             @method('PUT')
-                            <input type="text" name="nama" value="{{ $merk->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
-                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                            <div class="flex items-center gap-2">
+                                <input type="text" name="nama" value="{{ $merk->nama }}" data-initial-value="{{ $merk->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                                <button type="button" @click="editing = false" data-cancel-edit class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                            </div>
+                            <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                         </form>
                     </li>
                 @empty
@@ -91,11 +97,14 @@
             </h2>
 
             @if ($selectedMerk)
-                <form method="POST" action="{{ route('admin.tipe-hps.store') }}" class="flex gap-2">
+                <form method="POST" action="{{ route('admin.tipe-hps.store') }}" novalidate data-kategori-form="tipe" class="flex flex-col gap-1.5">
                     @csrf
                     <input type="hidden" name="merk_id" value="{{ $selectedMerk->id }}">
-                    <input type="text" name="nama" required placeholder="Nama tipe HP baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                    <div class="flex gap-2">
+                        <input type="text" name="nama" required placeholder="Nama tipe HP baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                    </div>
+                    <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                 </form>
             @endif
 
@@ -118,12 +127,15 @@
                             </div>
                         </div>
 
-                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.tipe-hps.update', $tipe) }}" class="flex items-center gap-2">
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.tipe-hps.update', $tipe) }}" novalidate data-kategori-form="tipe" class="flex flex-col gap-1.5">
                             @csrf
                             @method('PUT')
-                            <input type="text" name="nama" value="{{ $tipe->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
-                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                            <div class="flex items-center gap-2">
+                                <input type="text" name="nama" value="{{ $tipe->nama }}" data-initial-value="{{ $tipe->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                                <button type="button" @click="editing = false" data-cancel-edit class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                            </div>
+                            <p class="text-xs text-error hidden" data-error-message role="alert"></p>
                         </form>
                     </li>
                 @empty
@@ -132,4 +144,110 @@
             </ul>
         </article>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function validateMerk(value) {
+                if (value.trim() === '') {
+                    return 'Nama merk wajib diisi dan tidak boleh hanya spasi.';
+                }
+
+                const hasDigit = /\d/.test(value);
+                const hasSymbol = /[^\p{L}\s\d]/u.test(value);
+
+                if (hasDigit && hasSymbol) {
+                    return 'Nama merk tidak boleh mengandung angka atau simbol.';
+                }
+                if (hasDigit) {
+                    return 'Nama merk tidak boleh mengandung angka.';
+                }
+                if (hasSymbol) {
+                    return 'Nama merk tidak boleh mengandung simbol.';
+                }
+
+                return '';
+            }
+
+            function validateTipe(value) {
+                if (value.trim() === '') {
+                    return 'Nama tipe HP wajib diisi dan tidak boleh hanya spasi.';
+                }
+
+                if (/[^\p{L}0-9\s]/u.test(value)) {
+                    return 'Nama tipe HP tidak boleh mengandung simbol.';
+                }
+
+                return '';
+            }
+
+            function setError(input, errorEl, message) {
+                if (message) {
+                    errorEl.textContent = message;
+                    errorEl.classList.remove('hidden');
+                    input.setAttribute('aria-invalid', 'true');
+                    input.classList.remove('border-outline-variant');
+                    input.classList.add('border-error');
+                } else {
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                    input.setAttribute('aria-invalid', 'false');
+                    input.classList.remove('border-error');
+                    input.classList.add('border-outline-variant');
+                }
+            }
+
+            document.querySelectorAll('form[data-kategori-form]').forEach(function (form) {
+                const type = form.dataset.kategoriForm;
+                const input = form.querySelector('input[name="nama"]');
+                const errorEl = form.querySelector('[data-error-message]');
+                const cancelBtn = form.querySelector('[data-cancel-edit]');
+
+                if (!input || !errorEl) {
+                    return;
+                }
+
+                const validator = type === 'merk' ? validateMerk : validateTipe;
+
+                function runValidation() {
+                    const message = validator(input.value);
+                    setError(input, errorEl, message);
+                    return message === '';
+                }
+
+                input.addEventListener('input', function () {
+                    const spaceOnly = input.value.length > 0 && input.value.trim() === '';
+                    const invalidChar = type === 'merk'
+                        ? /[^\p{L}\s]/u.test(input.value)
+                        : /[^\p{L}0-9\s]/u.test(input.value);
+
+                    if (spaceOnly || invalidChar || input.dataset.touched === 'true') {
+                        runValidation();
+                    }
+                });
+
+                input.addEventListener('blur', function () {
+                    input.dataset.touched = 'true';
+                    runValidation();
+                });
+
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', function () {
+                        if (input.dataset.initialValue !== undefined) {
+                            input.value = input.dataset.initialValue;
+                        }
+                        delete input.dataset.touched;
+                        setError(input, errorEl, '');
+                    });
+                }
+
+                form.addEventListener('submit', function (event) {
+                    input.dataset.touched = 'true';
+                    if (!runValidation()) {
+                        event.preventDefault();
+                        input.focus();
+                    }
+                });
+            });
+        });
+    </script>
 </x-admin-layout>
