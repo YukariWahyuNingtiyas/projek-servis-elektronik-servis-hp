@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penyerahan Unit — Admin ServisHP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#5C1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFDBCF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">smartphone</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ServisHP</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Panel Admin</span>
+          </div>
+        </div>
+
+        <nav aria-label="Menu utama Admin" class="flex flex-col gap-gutter-xs">
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../admin-daftar-servis/AdminDaftarServis.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">build</span>
+            <span data-design-text-token="label-lg">Servis</span>
+          </a>
+          <a href="../admin-manajemen-akun/AdminManajemenAkun.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Manajemen Akun</span>
+          </a>
+          <a href="../admin-kategori-hp/AdminKategoriHP.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">devices</span>
+            <span data-design-text-token="label-lg">Kategori HP</span>
+          </a>
+          <a href="../admin-stok-sparepart/AdminStokSparepart.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg">Stok Sparepart</span>
+          </a>
+          <a href="../admin-laporan/AdminLaporan.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Laporan</span>
+          </a>
+          <a href="../admin-pengaturan-persentase/AdminPengaturanPersentase.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">percent</span>
+            <span data-design-text-token="label-lg">Pengaturan Persentase</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Budi Santoso</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Admin / Pemilik Toko</span>
+        </div>
+        <a href="../login/Login.html" aria-label="Keluar dari akun" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="sticky top-0 z-10 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Penyerahan Unit — SRV-2026-0052</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Xiaomi Redmi Note 12 • Dedi Kurniawan • Teknisi: Fajar Nugroho (Senior)
+            </p>
+          </div>
+          <span id="stage-badge" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">inventory_2</span>
+            <span id="stage-text" class="font-label text-label-md">Penyerahan Unit dan Perbaikan Selesai</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl max-w-5xl w-full">
+        <!-- Rincian Tagihan -->
+        <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+            <h2 class="font-title text-title-lg text-light-on-surface">Rincian Biaya &amp; Pembayaran</h2>
+            <span id="pay-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">payments</span>
+              <span class="font-label text-label-md">DP</span>
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex justify-between"><span class="font-body text-body-md text-light-on-surface-variant">Total Harga Sparepart</span><span class="font-body text-body-md text-light-on-surface tabular-nums">Rp 620.000</span></div>
+            <div class="flex justify-between"><span class="font-body text-body-md text-light-on-surface-variant">Biaya Jasa Perbaikan</span><span class="font-body text-body-md text-light-on-surface tabular-nums">Rp 217.000</span></div>
+            <div class="flex justify-between border-t border-light-outline-variant pt-gutter-sm"><span class="font-label text-label-lg text-light-on-surface">Total Tagihan</span><span class="font-label text-label-lg text-light-on-surface tabular-nums">Rp 837.000</span></div>
+            <div class="flex justify-between"><span class="font-body text-body-md text-light-on-surface-variant">DP Sudah Dibayar</span><span class="font-body text-body-md text-success tabular-nums">− Rp 300.000</span></div>
+            <div class="flex justify-between border-t border-light-outline-variant pt-gutter-sm"><span class="font-title text-title-md text-light-on-surface">Sisa Bayar</span><span id="sisa-bayar" class="font-headline text-headline-md text-light-primary tabular-nums">Rp 537.000</span></div>
+          </div>
+        </section>
+
+        <!-- Form Pembayaran Pelunasan -->
+        <section id="settlement-form" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+          <h2 class="font-title text-title-md text-light-on-surface">Pelunasan Pembayaran</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-end">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Nominal Pelunasan (Rp)</span>
+              <input type="number" value="537000" class="w-full px-gutter-lg py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Metode Pembayaran</span>
+              <select class="w-full px-gutter-lg py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md">
+                <option>Tunai</option>
+                <option>QRIS</option>
+                <option>Rekening</option>
+              </select>
+            </label>
+            <button id="pay-btn" type="button" onclick="markPaid()" class="px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg">Catat Pelunasan</button>
+          </div>
+        </section>
+
+        <!-- Locked State Banner (after Selesai) -->
+        <div id="locked-banner" class="hidden items-start gap-gutter-md p-gutter-lg rounded-md bg-success-container text-on-success-container border border-success/20">
+          <span class="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">lock</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Servis Selesai &amp; Data Terkunci</span>
+            <span class="font-body text-body-md">Unit telah diserahkan dan pembayaran lunas. Seluruh data servis terkunci dan tercatat di laporan.</span>
+          </div>
+        </div>
+
+        <!-- Selesaikan Servis -->
+        <div class="flex items-center justify-between pt-gutter-md border-t border-light-outline-variant">
+          <span class="font-body text-body-sm text-light-on-surface-variant">
+            Tombol &#34;Selesaikan Servis&#34; aktif setelah status pembayaran Lunas.
+          </span>
+          <button id="finish-btn" type="button" disabled onclick="finishService()" class="cursor-not-allowed inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            <span>Selesaikan Servis</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function markPaid() {
+      document.getElementById('sisa-bayar').textContent = 'Rp 0';
+      const pb = document.getElementById('pay-status-badge');
+      pb.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container';
+      pb.innerHTML = '<span class="material-symbols-outlined text-body-md">paid</span><span class="font-label text-label-md">Lunas</span>';
+
+      const payBtn = document.getElementById('pay-btn');
+      payBtn.disabled = true;
+      payBtn.textContent = 'Sudah Lunas';
+      payBtn.className = 'px-gutter-xl py-gutter-md rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-lg cursor-not-allowed';
+
+      const finishBtn = document.getElementById('finish-btn');
+      finishBtn.disabled = false;
+      finishBtn.className = 'inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-success text-on-success font-label text-label-lg';
+    }
+
+    function finishService() {
+      document.getElementById('stage-text').textContent = 'Selesai';
+      document.getElementById('settlement-form').classList.add('hidden');
+      const lb = document.getElementById('locked-banner');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      const finishBtn = document.getElementById('finish-btn');
+      finishBtn.disabled = true;
+      finishBtn.className = 'cursor-not-allowed inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-lg';
+    }
+  </script>
+
+
+</body></html>

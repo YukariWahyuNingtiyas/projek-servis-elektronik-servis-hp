@@ -1,0 +1,135 @@
+<x-admin-layout title="Kategori HP — Admin HidayahService">
+    <x-slot name="header">
+        <h1 class="text-xl font-bold text-on-surface">Kategori HP (Platform → Merk → Tipe)</h1>
+    </x-slot>
+
+    @if (session('status'))
+        <div class="rounded-lg border border-success/30 bg-success-container px-4 py-3 text-sm text-on-success-container">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="rounded-lg border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
+            <h2 class="text-base font-semibold text-on-surface">1. Platform</h2>
+            <ul class="divide-y divide-outline-variant text-sm">
+                @forelse ($platforms as $platform)
+                    <li class="py-2.5">
+                        <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $platform->id]) }}" class="flex items-center justify-between font-semibold {{ $selectedPlatform?->id === $platform->id ? 'text-primary' : 'text-on-surface hover:text-primary' }}">
+                            <span>{{ $platform->nama }}</span>
+                            <span class="text-xs text-on-surface-variant">{{ $platform->merks->count() }} Merk</span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada platform.</li>
+                @endforelse
+            </ul>
+        </article>
+
+        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
+            <h2 class="text-base font-semibold text-on-surface">
+                2. Merk {{ $selectedPlatform ? "({$selectedPlatform->nama})" : '' }}
+            </h2>
+
+            @if ($selectedPlatform)
+                <form method="POST" action="{{ route('admin.merks.store') }}" class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="platform_id" value="{{ $selectedPlatform->id }}">
+                    <input type="text" name="nama" required placeholder="Nama merk baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                </form>
+            @endif
+
+            <ul class="divide-y divide-outline-variant text-sm">
+                @forelse ($merks as $merk)
+                    <li class="py-2.5" x-data="{ editing: false }">
+                        <div x-show="!editing" class="flex items-center justify-between gap-2">
+                            <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $selectedPlatform->id, 'merk_id' => $merk->id]) }}" class="font-medium {{ $selectedMerk?->id === $merk->id ? 'text-primary font-semibold' : 'text-on-surface' }} {{ ! $merk->is_active ? 'line-through text-on-surface-variant' : '' }}">
+                                {{ $merk->nama }}
+                            </a>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
+                                    Edit
+                                </button>
+                                <form method="POST" action="{{ route('admin.merks.toggle-status', $merk) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-xs font-semibold {{ $merk->is_active ? 'text-warning hover:underline' : 'text-primary hover:underline' }}">
+                                        {{ $merk->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.merks.update', $merk) }}" class="flex items-center gap-2">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nama" value="{{ $merk->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                        </form>
+                    </li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada merk untuk platform ini.</li>
+                @endforelse
+            </ul>
+        </article>
+
+        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
+            <h2 class="text-base font-semibold text-on-surface">
+                3. Tipe {{ $selectedMerk ? "({$selectedMerk->nama})" : '' }}
+            </h2>
+
+            @if ($selectedMerk)
+                <form method="POST" action="{{ route('admin.tipe-hps.store') }}" class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="merk_id" value="{{ $selectedMerk->id }}">
+                    <input type="text" name="nama" required placeholder="Nama tipe HP baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                </form>
+            @endif
+
+            <ul class="divide-y divide-outline-variant text-sm">
+                @forelse ($tipeHps as $tipe)
+                    <li class="py-2.5" x-data="{ editing: false }">
+                        <div x-show="!editing" class="flex items-center justify-between gap-2">
+                            <span>{{ $tipe->nama }}</span>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
+                                    Edit
+                                </button>
+                                <form method="POST" action="{{ route('admin.tipe-hps.destroy', $tipe) }}" onsubmit="return confirm('Hapus tipe HP {{ addslashes($tipe->nama) }}? Tautan ke sparepart (jika ada) akan ikut dilepas.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-error hover:underline">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.tipe-hps.update', $tipe) }}" class="flex items-center gap-2">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nama" value="{{ $tipe->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                        </form>
+                    </li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada tipe HP untuk merk ini.</li>
+                @endforelse
+            </ul>
+        </article>
+    </section>
+</x-admin-layout>
