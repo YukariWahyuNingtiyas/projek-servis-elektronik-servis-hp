@@ -44,6 +44,22 @@ class StoreDiagnosaRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'deskripsi_diagnosa.required' => 'Deskripsi jujur & kebutuhan penggantian wajib diisi dan tidak boleh hanya spasi.',
+            'fotos.max' => 'Maksimal 5 foto hasil diagnosa yang dapat diunggah.',
+            'fotos.*.image' => 'Foto hasil diagnosa harus berupa file gambar.',
+            'fotos.*.mimes' => 'Foto hasil diagnosa harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'garansi_nilai.required' => 'Masa garansi wajib diisi.',
+            'garansi_nilai.integer' => 'Masa garansi harus berupa angka bulat tanpa simbol.',
+            'garansi_nilai.min' => 'Masa garansi tidak boleh bernilai di bawah 0.',
+        ];
+    }
+
     public function after(): array
     {
         return [
